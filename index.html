@@ -1053,54 +1053,53 @@ function toggleAcc(head) {
 }
 
 // ======= STATUS =======
-const demoData = {
-  '2021101001': { nama:'Muhammad Arfan', prog:'PLP / PPL', tgl:'14 Feb 2026', status:'Disetujui', tempt:'SMA Negeri 1 Kolaka' },
-  '2021101042': { nama:'Siti Nurhayati', prog:'PLP / PPL', tgl:'16 Feb 2026', status:'Menunggu Verifikasi', tempt:'-' },
-  '2020101089': { nama:'Rizky Pratama', prog:'PLP / PPL', tgl:'10 Feb 2026', status:'Perlu Revisi', tempt:'-' },
-};
-  
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyRRqjZRtvU1XgqrsQvGOr2ln7HvGl_e5CYLEdA477oWcE1Ugrw9enzmSgbylNrB5I/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyJEQZYOz1a5Wd3mbMR3iOkQSBRjFYGEqGhfumUNV64h3-xEqCwK6erPkp2lK-j3ZDD/exec';
+
+function handleCekStatus(data) {
+  const tbody = document.getElementById('statusBody');
+  if (data.status === 'found') {
+    const d = data.data;
+    const cls = d.status === 'Diterima' ? 'sbadge-ok' : d.status === 'Ditolak' ? 'sbadge-rev' : 'sbadge-wait';
+    tbody.innerHTML =
+      '<tr>' +
+      '<td><strong>' + d.nim + '</strong></td>' +
+      '<td>' + d.nama + '</td>' +
+      '<td>' + d.prodi + '</td>' +
+      '<td>' + d.sekolah + '</td>' +
+      '<td>' + d.mapel + '</td>' +
+      '<td><span class="sbadge ' + cls + '">' + d.status + '</span></td>' +
+      '</tr>';
+  } else if (data.status === 'notfound') {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px;">❌ ' + data.pesan + '</td></tr>';
+  } else {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--red);padding:32px;">⚠️ ' + data.pesan + '</td></tr>';
+  }
+  // Hapus script tag setelah selesai
+  var old = document.getElementById('jsonp-script');
+  if (old) old.remove();
+}
+
 function cekStatus() {
   const nim = document.getElementById('nimCek').value.trim();
   if (!nim) { alert('Masukkan NIM terlebih dahulu.'); return; }
-  
+
   const result = document.getElementById('statusResult');
   const tbody = document.getElementById('statusBody');
-  
-  // Tampilkan loading
   result.style.display = 'block';
   tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px;">⏳ Sedang mencari data...</td></tr>';
-  
-  // Cek apakah script URL sudah diisi
-  if (SCRIPT_URL === 'GANTI_DENGAN_URL_APPS_SCRIPT') {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--red);padding:32px;">⚠️ URL Apps Script belum dikonfigurasi.</td></tr>';
-    return;
-  }
 
-  fetch(SCRIPT_URL + '?nim=' + encodeURIComponent(nim))
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-      if (data.status === 'found') {
-        const d = data.data;
-        const cls = d.status === 'Diterima' ? 'sbadge-ok' : d.status === 'Ditolak' ? 'sbadge-rev' : 'sbadge-wait';
-        tbody.innerHTML =
-          '<tr>' +
-          '<td><strong>' + d.nim + '</strong></td>' +
-          '<td>' + d.nama + '</td>' +
-          '<td>' + d.prodi + '</td>' +
-          '<td>' + d.sekolah + '</td>' +
-          '<td>' + d.mapel + '</td>' +
-          '<td><span class="sbadge ' + cls + '">' + d.status + '</span></td>' +
-          '</tr>';
-      } else if (data.status === 'notfound') {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px;">❌ ' + data.pesan + '</td></tr>';
-      } else {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--red);padding:32px;">⚠️ ' + data.pesan + '</td></tr>';
-      }
-    })
-    .catch(function() {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--red);padding:32px;">⚠️ Gagal menghubungi server. Coba beberapa saat lagi.</td></tr>';
-    });
+  // Hapus script lama kalau ada
+  var old = document.getElementById('jsonp-script');
+  if (old) old.remove();
+
+  // Pakai JSONP untuk menghindari CORS
+  var script = document.createElement('script');
+  script.id = 'jsonp-script';
+  script.src = SCRIPT_URL + '?nim=' + encodeURIComponent(nim) + '&callback=handleCekStatus';
+  script.onerror = function() {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--red);padding:32px;">⚠️ Gagal menghubungi server. Coba beberapa saat lagi.</td></tr>';
+  };
+  document.body.appendChild(script);
 }
 
 // ======= TEMPLATE =======
