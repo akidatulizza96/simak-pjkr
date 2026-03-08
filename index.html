@@ -1053,46 +1053,32 @@ function toggleAcc(head) {
 }
 
 // ======= STATUS =======
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwpaKVOJ6ZR5PuNSaQt-VLGun2fBSV4xpz-M3UTEzFOKkvDpB7sSXDKXRjoEc3F0Dp-HA/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwOsr-9gwaQE3ZrBDwLtH6tQ3-z3x3FglMYiCCuGrcRE-YCVw-tsophQ4wVAohKVceI/exec';
 
 function handleCekStatus(data) {
   const tbody = document.getElementById('statusBody');
+  var old = document.getElementById('jsonp-script');
+  if (old) old.remove();
   if (data.status === 'found') {
     const d = data.data;
     const cls = d.status === 'Diterima' ? 'sbadge-ok' : d.status === 'Ditolak' ? 'sbadge-rev' : 'sbadge-wait';
-    tbody.innerHTML =
-      '<tr>' +
-      '<td><strong>' + d.nim + '</strong></td>' +
-      '<td>' + d.nama + '</td>' +
-      '<td>' + d.prodi + '</td>' +
-      '<td>' + d.sekolah + '</td>' +
-      '<td>' + d.mapel + '</td>' +
-      '<td><span class="sbadge ' + cls + '">' + d.status + '</span></td>' +
-      '</tr>';
+    tbody.innerHTML = '<tr><td><strong>' + d.nim + '</strong></td><td>' + d.nama + '</td><td>' + d.prodi + '</td><td>' + d.sekolah + '</td><td>' + d.mapel + '</td><td><span class="sbadge ' + cls + '">' + d.status + '</span></td></tr>';
   } else if (data.status === 'notfound') {
     tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px;">❌ ' + data.pesan + '</td></tr>';
   } else {
     tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--red);padding:32px;">⚠️ ' + data.pesan + '</td></tr>';
   }
-  // Hapus script tag setelah selesai
-  var old = document.getElementById('jsonp-script');
-  if (old) old.remove();
 }
 
 function cekStatus() {
   const nim = document.getElementById('nimCek').value.trim();
   if (!nim) { alert('Masukkan NIM terlebih dahulu.'); return; }
-
   const result = document.getElementById('statusResult');
   const tbody = document.getElementById('statusBody');
   result.style.display = 'block';
   tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px;">⏳ Sedang mencari data...</td></tr>';
-
-  // Hapus script lama kalau ada
   var old = document.getElementById('jsonp-script');
   if (old) old.remove();
-
-  // Pakai JSONP untuk menghindari CORS
   var script = document.createElement('script');
   script.id = 'jsonp-script';
   script.src = SCRIPT_URL + '?nim=' + encodeURIComponent(nim) + '&callback=handleCekStatus';
